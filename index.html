@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Unser Brunch 🥐</title>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --cream: #fdf6ec; --warm: #f0dfc8; --brown: #8b5e3c;
+      --brown-light: #c49a6c; --brown-dark: #5c3d20;
+      --green: #7a9e7e; --text: #3a2a1a;
+    }
+    body {
+      background: linear-gradient(135deg, #fdf6ec 0%, #f5e6d0 100%);
+      font-family: 'Nunito', sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2rem 1rem 4rem;
+    }
+    .container { max-width: 600px; margin: 0 auto; }
+
+    header { text-align: center; margin-bottom: 2rem; }
+    .emoji-row { font-size: 2rem; margin-bottom: 0.4rem; cursor: default; user-select: none; }
+    h1 { font-family: 'Lora', serif; font-size: 2.2rem; color: var(--brown-dark); }
+    .subtitle { color: var(--brown-light); margin-top: 0.4rem; font-size: 1rem; }
+
+    .card {
+      background: #fff9f2;
+      border-radius: 18px;
+      box-shadow: 0 4px 24px rgba(90,60,20,0.10);
+      padding: 1.6rem;
+      margin-bottom: 1.2rem;
+    }
+    .card-title {
+      font-family: 'Lora', serif; font-size: 1.15rem;
+      color: var(--brown-dark); margin-bottom: 1.2rem;
+      display: flex; align-items: center; gap: 0.5rem;
+    }
+    .badge {
+      margin-left: auto; background: var(--warm);
+      color: var(--brown); border-radius: 20px;
+      padding: 0.1rem 0.6rem; font-size: 0.85rem; font-weight: 700;
+    }
+
+    input {
+      width: 100%; padding: 0.75rem 1rem;
+      border: 2px solid var(--warm); border-radius: 10px;
+      font-family: 'Nunito', sans-serif; font-size: 1rem;
+      color: var(--text); background: var(--cream);
+      outline: none; transition: border-color 0.2s;
+    }
+    input:focus { border-color: var(--brown-light); }
+
+    /* Chips */
+    .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+    .chip {
+      padding: 0.6rem 1.1rem;
+      border: 2px solid var(--warm);
+      border-radius: 50px;
+      background: var(--cream);
+      font-family: 'Nunito', sans-serif;
+      font-size: 1rem; font-weight: 600;
+      color: var(--brown-dark);
+      cursor: pointer;
+      transition: all 0.18s;
+      user-select: none;
+    }
+    .chip:active { transform: scale(0.96); }
+    .chip:hover:not(.taken):not(.selected) { border-color: var(--brown-light); background: #fef0e0; }
+    .chip.taken {
+      background: var(--warm); color: var(--brown-light);
+      border-color: var(--warm); cursor: not-allowed;
+      text-decoration: line-through; opacity: 0.55;
+    }
+    .chip.selected {
+      background: var(--brown); color: #fff;
+      border-color: var(--brown);
+    }
+
+    /* Freitext row */
+    .freitext-row { display: flex; gap: 0.5rem; align-items: center; margin-top: 0.5rem; }
+    .freitext-row input { flex: 1; }
+    .freitext-row button {
+      padding: 0.75rem 1rem; border: none; border-radius: 10px;
+      background: var(--brown); color: #fff;
+      font-family: 'Nunito', sans-serif; font-size: 1rem; font-weight: 700;
+      cursor: pointer; white-space: nowrap; flex-shrink: 0;
+    }
+    .freitext-row button:disabled { opacity: 0.4; cursor: default; }
+
+    /* ICS Button */
+    .ics-section { margin-top: 1.2rem; padding-top: 1.2rem; border-top: 1px solid var(--warm); }
+    .ics-section p { font-size: 0.85rem; color: var(--brown-light); margin-bottom: 0.6rem; }
+    .btn-ics {
+      width: 100%; padding: 0.85rem; border: none; border-radius: 12px;
+      background: var(--green); color: #fff;
+      font-family: 'Nunito', sans-serif; font-size: 1rem; font-weight: 700;
+      cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+    }
+    .btn-ics:disabled { opacity: 0.4; cursor: default; }
+
+    /* Liste */
+    .eintrag {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0.55rem 0.75rem; background: var(--cream);
+      border-radius: 10px; margin-bottom: 0.4rem;
+      animation: slideIn 0.22s ease;
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-5px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .eintrag-was { font-weight: 700; color: var(--brown-dark); font-size: 1rem; }
+    .eintrag-name { color: #9a7860; font-size: 0.85rem; margin-left: 0.4rem; }
+    .delete-btn {
+      background: none; border: none; color: #c0615a;
+      cursor: pointer; font-size: 0.85rem; padding: 0.2rem 0.4rem;
+      border-radius: 4px; flex-shrink: 0;
+    }
+
+    .hint { color: var(--brown-light); text-align: center; padding: 1rem 0; font-size: 0.95rem; }
+    .footer { text-align: center; color: var(--brown-light); font-size: 0.8rem; margin-top: 0.5rem; }
+
+    /* Overlay */
+    .overlay {
+      position: fixed; inset: 0;
+      background: rgba(60,30,10,0.4);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 100; padding: 1rem;
+    }
+    .overlay.hidden { display: none; }
+    .overlay-box {
+      background: #fff9f2; border-radius: 18px;
+      padding: 1.8rem; width: 100%; max-width: 340px;
+      box-shadow: 0 8px 40px rgba(90,60,20,0.2);
+    }
+    .overlay-box h2 { font-family: 'Lora', serif; color: var(--brown-dark); margin-bottom: 0.4rem; font-size: 1.3rem; }
+    .overlay-box p { color: var(--brown-light); font-size: 0.9rem; margin-bottom: 1rem; }
+    .overlay-box input { margin-bottom: 0.8rem; }
+    .btn {
+      width: 100%; padding: 0.85rem; border: none; border-radius: 12px;
+      background: var(--brown); color: #fff;
+      font-family: 'Nunito', sans-serif; font-size: 1rem; font-weight: 700;
+      cursor: pointer; transition: all 0.2s;
+    }
+
+    .name-badge {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      background: var(--warm); color: var(--brown-dark);
+      border-radius: 20px; padding: 0.3rem 0.9rem;
+      font-weight: 700; font-size: 0.95rem; margin-bottom: 1.2rem;
+      cursor: pointer; transition: background 0.15s;
+    }
+    .name-badge:hover { background: #e8d0b0; }
+    .name-badge .change { font-size: 0.78rem; color: var(--brown-light); font-weight: 400; }
+
+    .my-selections { font-size: 0.82rem; color: var(--brown-light); margin-top: 0.5rem; min-height: 1.2rem; }
+  </style>
+</head>
+<body>
+
+<div class="overlay hidden" id="overlay">
+  <div class="overlay-box">
+    <h2>👋 Wer bist du?</h2>
+    <p>Gib deinen Namen ein um loszulegen.</p>
+    <input id="overlay-name" type="text" placeholder="Dein Name" maxlength="30" autocomplete="off"/>
+    <button class="btn" id="overlay-btn">Los geht's</button>
+  </div>
+</div>
+
+<div class="container">
+  <header>
+    <div class="emoji-row" id="titleTap">🥐 ☕ 🍓 🧀 🥂</div>
+    <h1>Unser Brunch</h1>
+    <p class="subtitle">Klick an was du mitbringst 🎉</p>
+  </header>
+
+  <div style="text-align:center">
+    <div class="name-badge" id="name-badge" onclick="changeName()">
+      👤 <strong id="name-display">…</strong>
+      <span class="change">ändern</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🛒 Was fehlt noch?</div>
+    <div class="chips" id="chips"><div class="hint">⏳ Lädt…</div></div>
+    <div class="freitext-row">
+      <input id="inp-freitext" type="text" placeholder="Etwas anderes…" maxlength="40" autocomplete="off"/>
+      <button id="btn-freitext" onclick="addFreitext()" disabled>+</button>
+    </div>
+    <div class="my-selections" id="my-selections"></div>
+    <div class="ics-section">
+      <p>📅 Kalender-Eintrag für Samstag, 4. April 2026 um 10:30 Uhr herunterladen:</p>
+      <button class="btn-ics" id="btn-ics" onclick="downloadICS()" disabled>📥 In Kalender eintragen</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      🧺 Ich bringe mit
+      <span class="badge" id="badge">0</span>
+    </div>
+    <div id="liste"><div class="hint">⏳ Lädt…</div></div>
+  </div>
+
+  <p class="footer">🔄 Aktualisiert alle 10 Sekunden</p>
+</div>
+
+<script>
+  const API_KEY = '$2a$10$XxeNLRskqrOenrdbwfg5ouXKTCJBqF1qlcNIwCoOxPsVR6gyMtMQO';
+  const BIN_ID  = '69cc0f33aaba882197b079c1';
+  const HEADERS = { 'Content-Type': 'application/json', 'X-Access-Key': API_KEY, 'X-Bin-Private': 'false' };
+
+  const ARTIKEL = [
+    { id: 'zopf',       label: '🍞 Zopf' },
+    { id: 'eier',       label: '🥚 Eier' },
+    { id: 'brot',       label: '🫓 Brot' },
+    { id: 'kase',       label: '🧀 Käse' },
+    { id: 'aufschnitt', label: '🥩 Aufschnitt' },
+    { id: 'fruchte',    label: '🍓 Früchte' },
+    { id: 'gemuse',     label: '🥗 Gemüse' },
+  ];
+
+  let eintraege = [];
+  let meinName  = localStorage.getItem('brunch_name') || '';
+  let adminTap  = 0;
+  let adminMode = false;
+
+  // --- Name ---
+  function initName() {
+    if (!meinName) {
+      document.getElementById('overlay').classList.remove('hidden');
+    } else {
+      document.getElementById('name-display').textContent = meinName;
+    }
+  }
+  function changeName() {
+    document.getElementById('overlay-name').value = meinName;
+    document.getElementById('overlay').classList.remove('hidden');
+    setTimeout(() => document.getElementById('overlay-name').focus(), 100);
+  }
+  function saveName() {
+    const v = document.getElementById('overlay-name').value.trim();
+    if (!v) return;
+    meinName = v;
+    localStorage.setItem('brunch_name', meinName);
+    document.getElementById('name-display').textContent = meinName;
+    document.getElementById('overlay').classList.add('hidden');
+    renderChips();
+    updateICSBtn();
+  }
+  document.getElementById('overlay-btn').addEventListener('click', saveName);
+  document.getElementById('overlay-name').addEventListener('keydown', e => { if (e.key === 'Enter') saveName(); });
+
+  // Freitext enable/disable
+  document.getElementById('inp-freitext').addEventListener('input', function() {
+    document.getElementById('btn-freitext').disabled = !this.value.trim();
+  });
+  document.getElementById('inp-freitext').addEventListener('keydown', e => {
+    if (e.key === 'Enter') addFreitext();
+  });
+
+  // --- API ---
+  async function readBin() {
+    const res = await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}/latest`, { headers: { 'X-Access-Key': API_KEY } });
+    const data = await res.json();
+    return data.record.eintraege || [];
+  }
+  async function writeBin(liste) {
+    await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}`, {
+      method: 'PUT', headers: HEADERS, body: JSON.stringify({ eintraege: liste })
+    });
+  }
+
+  // --- Meine Auswahl ---
+  function meineEintraege() {
+    return eintraege.filter(e => e.name === meinName);
+  }
+
+  function updateMySelections() {
+    const mine = meineEintraege();
+    const el = document.getElementById('my-selections');
+    if (!mine.length) { el.textContent = ''; return; }
+    el.textContent = '✓ Du bringst: ' + mine.map(e => {
+      const art = ARTIKEL.find(a => a.id === e.artikelId);
+      return art ? art.label : e.artikelId;
+    }).join(', ');
+  }
+
+  function updateICSBtn() {
+    const mine = meineEintraege();
+    document.getElementById('btn-ics').disabled = !meinName || mine.length === 0;
+  }
+
+  // --- Render ---
+  function renderChips() {
+    const genommen = new Set(eintraege.filter(e => e.name !== meinName).map(e => e.artikelId));
+    const meine    = new Set(eintraege.filter(e => e.name === meinName).map(e => e.artikelId));
+
+    document.getElementById('chips').innerHTML = ARTIKEL.map(a => {
+      const taken    = genommen.has(a.id) && !meine.has(a.id);
+      const selected = meine.has(a.id);
+      let cls = 'chip';
+      if (taken) cls += ' taken';
+      if (selected) cls += ' selected';
+      const click = taken ? '' : `onclick="toggleItem('${a.id}')"`;
+      return `<div class="${cls}" ${click}>${a.label}${selected ? ' ✓' : ''}</div>`;
+    }).join('');
+
+    updateMySelections();
+    updateICSBtn();
+  }
+
+  function renderListe() {
+    document.getElementById('badge').textContent = eintraege.length;
+    const c = document.getElementById('liste');
+    if (!eintraege.length) { c.innerHTML = '<p class="hint">Noch nichts — sei der Erste! 🙌</p>'; return; }
+
+    // Gruppieren nach Name
+    const byName = {};
+    eintraege.forEach(e => {
+      if (!byName[e.name]) byName[e.name] = [];
+      const art = ARTIKEL.find(a => a.id === e.artikelId);
+      byName[e.name].push({ id: e.id, label: art ? art.label : e.artikelId });
+    });
+
+    c.innerHTML = Object.entries(byName).map(([name, items]) => `
+      <div class="eintrag" style="align-items:flex-start; flex-direction:column; gap:0.2rem">
+        <span class="eintrag-name" style="margin:0; font-weight:700; color:var(--brown-dark)">${esc(name)}</span>
+        <span class="eintrag-was" style="font-weight:400; color:#7a6050">${items.map(i => i.label).join(', ')}</span>
+        ${adminMode ? items.map(i => `<button class="delete-btn" onclick="deleteItem('${i.id}')">✕ ${i.label}</button>`).join('') : ''}
+      </div>
+    `).join('');
+  }
+
+  function esc(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+  // --- Actions ---
+  async function toggleItem(artikelId) {
+    if (!meinName) { document.getElementById('overlay').classList.remove('hidden'); return; }
+    const existing = eintraege.find(e => e.name === meinName && e.artikelId === artikelId);
+    if (existing) {
+      eintraege = eintraege.filter(e => e.id !== existing.id);
+    } else {
+      eintraege = [...eintraege, { id: Math.random().toString(36).slice(2,10), name: meinName, artikelId }];
+    }
+    renderChips();
+    renderListe();
+    try { await writeBin(eintraege); } catch { alert('Fehler beim Speichern.'); }
+  }
+
+  async function addFreitext() {
+    const inp = document.getElementById('inp-freitext');
+    const val = inp.value.trim();
+    if (!val || !meinName) return;
+    const artikelId = 'custom_' + val.toLowerCase().replace(/\s+/g,'_').slice(0,20);
+    // Füge zu ARTIKEL hinzu wenn noch nicht vorhanden
+    if (!ARTIKEL.find(a => a.id === artikelId)) {
+      ARTIKEL.push({ id: artikelId, label: '🎁 ' + val });
+    }
+    eintraege = [...eintraege, { id: Math.random().toString(36).slice(2,10), name: meinName, artikelId }];
+    inp.value = '';
+    document.getElementById('btn-freitext').disabled = true;
+    renderChips();
+    renderListe();
+    try { await writeBin(eintraege); } catch { alert('Fehler beim Speichern.'); }
+  }
+
+  async function deleteItem(id) {
+    eintraege = eintraege.filter(e => e.id !== id);
+    await writeBin(eintraege);
+    renderChips();
+    renderListe();
+  }
+
+  // --- ICS Download ---
+  function downloadICS() {
+    const mine = meineEintraege();
+    if (!mine.length) return;
+
+    const labels = mine.map(e => {
+      const art = ARTIKEL.find(a => a.id === e.artikelId);
+      return art ? art.label : e.artikelId;
+    });
+
+    const title = `Brunch – ich bringe: ${labels.join(', ')}`;
+    const desc  = `Hallo ${meinName}! Du bringst zum Brunch mit: ${labels.join(', ')}. Wir freuen uns auf dich! 🥐`;
+
+    // Samstag 4.4.2026 10:30 - 13:00 Uhr (Schweizer Zeit = UTC+2 im April)
+    const dtstart = '20260404T083000Z'; // 10:30 CEST = 08:30 UTC
+    const dtend   = '20260404T110000Z'; // 13:00 CEST = 11:00 UTC
+    const uid     = Math.random().toString(36).slice(2) + '@brunch2026';
+    const now     = new Date().toISOString().replace(/[-:]/g,'').split('.')[0] + 'Z';
+
+    const ics = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//Brunch 2026//DE',
+      'CALSCALE:GREGORIAN',
+      'METHOD:PUBLISH',
+      'BEGIN:VEVENT',
+      `UID:${uid}`,
+      `DTSTAMP:${now}`,
+      `DTSTART:${dtstart}`,
+      `DTEND:${dtend}`,
+      `SUMMARY:${title}`,
+      `DESCRIPTION:${desc}`,
+      'END:VEVENT',
+      'END:VCALENDAR'
+    ].join('\r\n');
+
+    const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement('a');
+    a.href     = url;
+    a.download = 'brunch-2026.ics';
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  async function load() {
+    try {
+      eintraege = await readBin();
+      renderChips();
+      renderListe();
+    } catch {
+      document.getElementById('liste').innerHTML = '<p class="hint">⚠️ Fehler beim Laden.</p>';
+    }
+  }
+
+  document.getElementById('titleTap').addEventListener('click', () => {
+    adminTap++;
+    if (adminTap >= 5) { adminMode = !adminMode; adminTap = 0; renderListe(); }
+  });
+
+  initName();
+  load();
+  setInterval(load, 10000);
+</script>
+</body>
+</html>
